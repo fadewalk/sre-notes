@@ -6,6 +6,7 @@
 <meta name="robots" content="noindex, nofollow">
 <title>SRE · Infra 深入学习手册</title>
 <script>try{var t=localStorage.getItem("sre-notes:theme");if(t)document.documentElement.dataset.theme=t;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="assets/pygments.css">
 </head>
@@ -20,7 +21,7 @@
     <p>内容已加密，请输入访问密码解锁。</p>
     <input id="gate-pass" type="password" placeholder="访问密码" autofocus>
     <label class="gate-remember">
-      <input id="remember" type="checkbox">本标签页内记住密码
+      <input id="remember" type="checkbox" checked>本标签页内记住密码
     </label>
     <button type="submit">解锁</button>
     <p id="gate-error" class="gate-error" hidden>密码不正确，请重试。</p>
@@ -38,7 +39,7 @@
   <div class="layout">
     <aside id="sidebar" class="sidebar"><nav id="toc"></nav></aside>
     <main class="main">
-      <article id="lesson" class="md-body"></article>
+      <article id="lesson" class="md-body" tabindex="-1"></article>
       <div class="pager">
         <button id="btn-prev">← 上一章</button>
         <button id="btn-next">下一章 →</button>
