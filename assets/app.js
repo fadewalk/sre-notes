@@ -59,6 +59,7 @@ function renderTOC(filter) {
     const a = document.createElement("a");
     a.href = "#" + l.id;
     a.dataset.id = l.id;
+    a.title = l.title;   // 截断后悬停看完整标题
     a.innerHTML =
       `<span class="toc-num">${String(l.num).padStart(2, "0")}</span>` +
       `<span class="toc-title">${titleBody(l.title)}</span>`;
@@ -125,6 +126,15 @@ function initTheme() {
 
 /* ---------- 启动 ---------- */
 async function unlock(pass, remember) {
+  const btn = document.querySelector("#gate-form button");
+  if (btn) { btn.textContent = "解密中…"; btn.disabled = true; }
+  try {
+    await doUnlock(pass, remember);
+  } finally {
+    if (btn) { btn.textContent = "解锁"; btn.disabled = false; }
+  }
+}
+async function doUnlock(pass, remember) {
   const data = await decryptPayload(pass);
   DATA = data;
   for (const l of data.lessons) TEXT_INDEX[l.id] = stripTags(l.html);
