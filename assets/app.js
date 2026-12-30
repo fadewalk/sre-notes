@@ -12,6 +12,9 @@ function stripTags(html) {
   d.innerHTML = html;
   return (d.textContent || "").toLowerCase();
 }
+function titleBody(t) {          // 去掉标题里重复的「NN · 」前缀
+  return t.replace(/^\d+\s*·\s*/, "");
+}
 
 /* ---------- 解密 ---------- */
 async function deriveKey(pass, salt, iters) {
@@ -30,8 +33,8 @@ async function decryptPayload(pass) {
 }
 
 /* ---------- 全局状态 ---------- */
-let DATA = null;          // {lessons:[{id,part,title,html}]}
-let TEXT_INDEX = {};      // id -> 纯文本小写，用于搜索
+let DATA = null;
+let TEXT_INDEX = {};
 let CURRENT = null;
 
 /* ---------- 目录 ---------- */
@@ -50,20 +53,22 @@ function renderTOC(filter) {
       lastPart = l.part;
       const h = document.createElement("div");
       h.className = "toc-part";
-      h.textContent = l.part;
+      h.innerHTML = `<span>${l.part}</span><i></i>`;
       toc.appendChild(h);
     }
     const a = document.createElement("a");
     a.href = "#" + l.id;
-    a.textContent = l.title;
     a.dataset.id = l.id;
+    a.innerHTML =
+      `<span class="toc-num">${String(l.num).padStart(2, "0")}</span>` +
+      `<span class="toc-title">${titleBody(l.title)}</span>`;
     if (l.id === CURRENT) a.classList.add("active");
     a.addEventListener("click", (e) => { e.preventDefault(); showLesson(l.id); closeSidebar(); });
     toc.appendChild(a);
   }
   if (!visible) {
     const p = document.createElement("p");
-    p.style.cssText = "padding:10px;color:var(--fg2);font-size:13px";
+    p.className = "toc-empty";
     p.textContent = "没有匹配的章节";
     toc.appendChild(p);
   }
@@ -77,16 +82,26 @@ function showLesson(id, scroll) {
   localStorage.setItem("sre-notes:last", id);
   const el = document.getElementById("lesson");
   el.innerHTML = l.html;
-  document.title = l.title + " · SRE 深入学习手册";
+  document.title = titleBody(l.title) + " · SRE 深入学习手册";
   document.querySelectorAll("#toc a").forEach(a =>
     a.classList.toggle("active", a.dataset.id === id));
   if (!scroll) window.scrollTo({ top: 0 });
+  updateProgress();
 }
 
 function step(dir) {
   const i = DATA.lessons.findIndex(x => x.id === CURRENT);
   const j = i + dir;
   if (j >= 0 && j < DATA.lessons.length) showLesson(DATA.lessons[j].id);
+}
+
+/* ---------- 阅读进度条 ---------- */
+function updateProgress() {
+  const bar = document.getElementById("progress");
+  if (!bar) return;
+  const h = document.documentElement;
+  const max = h.scrollHeight - h.clientHeight;
+  bar.style.width = (max > 0 ? (h.scrollTop / max) * 100 : 0) + "%";
 }
 
 /* ---------- 侧栏（移动端） ---------- */
@@ -115,8 +130,7 @@ async function unlock(pass, remember) {
   for (const l of data.lessons) TEXT_INDEX[l.id] = stripTags(l.html);
   if (remember) sessionStorage.setItem("sre-notes:pass", pass);
   document.getElementById("gate").hidden = true;
-  const app = document.getElementById("app");
-  app.hidden = false;
+  document.getElementById("app").hidden = false;
   const last = localStorage.getItem("sre-notes:last");
   showLesson(DATA.lessons.some(x => x.id === last) ? last : DATA.lessons[0].id, false);
   renderTOC();
@@ -153,6 +167,7 @@ function main() {
     document.getElementById("backdrop").classList.toggle("show");
   });
   document.getElementById("backdrop").addEventListener("click", closeSidebar);
+  window.addEventListener("scroll", updateProgress, { passive: true });
 }
 
 main();

@@ -19,7 +19,7 @@ from pygments.formatters import HtmlFormatter
 
 ROOT = Path(__file__).resolve().parent.parent
 CONTENT, ASSETS = ROOT / "content", ROOT / "assets"
-ITERS = 310_000
+ITERS = 600_000
 
 
 def part_of(num: int) -> str:
